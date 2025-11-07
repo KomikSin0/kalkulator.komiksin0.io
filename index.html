@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Komiksin0 Calculator</title>
+    <!-- Подключение шрифта FOT Babypop Std -->
+    <link href="https://fonts.cdnfonts.com/css/fot-babypop-std" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #8a8a8a;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Фоновое фото */
+        .background-photo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('file:///D:/%D0%9A%D1%81%D1%8E%D1%88%D0%BA%D0%B0/photo_2024-03-27_22-41-00.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -3;
+            opacity: 0.3;
+            filter: grayscale(100%) contrast(120%);
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(30, 30, 30, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(20, 20, 20, 0.4) 0%, transparent 50%);
+            z-index: -2;
+        }
+
+        /* Shape Shifting Text Effect */
+        #container {
+            position: fixed;
+            top: 20%;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            transform: translateY(-50%);
+            filter: url(#threshold) blur(1.2px);
+            z-index: -1;
+            pointer-events: none;
+            transition: top 0.4s ease;
+        }
+
+        #text1,
+        #text2 {
+            position: absolute;
+            width: 90%;
+            left: 5%;
+            display: inline-block;
+            font-family: 'FOT Babypop Std', sans-serif;
+            font-size: 60px;
+            text-align: center;
+            user-select: none;
+            color: rgba(220, 220, 220, 0.4);
+            text-shadow: 
+                0 0 20px rgba(150, 150, 150, 0.7),
+                0 0 40px rgba(150, 150, 150, 0.5),
+                0 0 60px rgba(150, 150, 150, 0.3);
+            opacity: 0.35;
+            pointer-events: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            word-wrap: break-word;
+            white-space: normal;
+            line-height: 1.2;
+        }
+
+        /* Контейнер для частиц */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(120, 120, 120, 0.4);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* СТЕКЛЯННЫЙ КАЛЬКУЛЯТОР */
+        .calculator {
+            background: rgba(30, 30, 30, 0.25);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            width: 400px;
+            min-height: 500px;
+            max-height: 90vh;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            overflow: hidden;
+            z-index: 10;
+            animation: calculatorGlow 8s infinite alternate;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @keyframes calculatorGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 8px 32px rgba(0, 0, 0, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            }
+            50% {
+                box-shadow: 
+                    0 12px 40px rgba(0, 0, 0, 0.6),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            }
+        }
+        
+        .calculator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(135deg, 
+                    rgba(255, 255, 255, 0.05) 0%,
+                    rgba(255, 255, 255, 0.02) 50%,
+                    rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 16px;
+            z-index: -1;
+        }
+        
+        .calculator::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 98%,
+                    rgba(255, 255, 255, 0.03) 99%,
+                    rgba(255, 255, 255, 0.03) 100%
+                );
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 16px;
+            opacity: 0.4;
+        }
+
+        .display-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100px;
+            max-height: 250px;
+            transition: all 0.3s ease;
+        }
+        
+        .display {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            text-align: right;
+            font-size: 28px;
+            color: rgba(255, 255, 255, 0.9);
+            min-height: 80px;
+            max-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            overflow-x: auto;
+            overflow-y: auto;
+            position: relative;
+            z-index: 1;
+            box-shadow: 
+                inset 0 2px 10px rgba(0, 0, 0, 0.3),
+                0 1px 0 rgba(255, 255, 255, 0.05);
+            animation: displayFlicker 12s infinite;
+            word-break: break-all;
+            word-wrap: break-word;
+            transition: all 0.3s ease;
+            line-height: 1.3;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        
+        .display::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        .display::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        
+        .display::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+        
+        .display::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        @keyframes displayFlicker {
+            0%, 85%, 87%, 89%, 91%, 93%, 95%, 97%, 99%, 100% {
+                opacity: 1;
+                background: rgba(10, 10, 10, 0.7);
+            }
+            86%, 88%, 90%, 92%, 94%, 96%, 98% {
+                opacity: 0.9;
+                background: rgba(15, 15, 15, 0.7);
+            }
+        }
+
+        /* Стили для кнопок */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            position: relative;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        .scientific-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            position: relative;
+            z-index: 2;
+            flex-shrink: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+        }
+
+        .scientific-buttons.active {
+            max-height: 200px;
+            opacity: 1;
+            margin-bottom: 12px;
+        }
+        
+        button {
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #ccc;
+            font-size: 20px;
+            padding: 16px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: buttonPulse 6s infinite;
+            z-index: 3;
+        }
+        
+        @keyframes buttonPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            }
+            50% {
+                transform: scale(1.02);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            }
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            background: #2a2a2a;
+            color: #eee;
+            border-color: #555;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        button:active {
+            background: #1a1a1a;
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .operator {
+            color: #ddd;
+            background: #252525;
+            animation-delay: 1s;
+        }
+        
+        .equals {
+            background: #2a2a2a;
+            color: #ddd;
+            animation-delay: 2s;
+        }
+        
+        .clear {
+            background: #2a1a1a;
+            color: #cc8888;
+            animation-delay: 3s;
+        }
+
+        .scientific-btn {
+            background: #2a2a2a;
+            color: #88cc88;
+            animation-delay: 4s;
+            font-size: 16px;
+        }
+
+        .scientific-btn.active {
+            background: #1a3a1a;
+            color: #aaffaa;
+        }
+
+        .scientific-btn:hover {
+            background: #2a3a2a;
+        }
+
+        .memory {
+            background: #1a2a2a;
+            color: #88cccc;
+            animation-delay: 5s;
+            font-size: 16px;
+        }
+
+        .memory:hover {
+            background: #1a3a3a;
+        }
+        
+        .title {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+            letter-spacing: 4px;
+            color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase;
+            font-weight: bold;
+            text-shadow: 
+                0 0 15px rgba(255, 255, 255, 0.3),
+                0 0 30px rgba(255, 255, 255, 0.2);
+            animation: titleFloat 4s ease-in-out infinite;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+        
+        @keyframes titleFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-2px);
+            }
+        }
+        
+        .glitch {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+        
+        .glitch::before {
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+            color: #ff0066;
+            z-index: -1;
+        }
+        
+        .glitch::after {
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+            color: #00ffff;
+            z-index: -2;
+        }
+        
+        @keyframes glitch-anim {
+            0% { clip: rect(42px, 9999px, 44px, 0); }
+            5% { clip: rect(12px, 9999px, 59px, 0); }
+            10% { clip: rect(48px, 9999px, 29px, 0); }
+            15% { clip: rect(42px, 9999px, 73px, 0); }
+            20% { clip: rect(63px, 9999px, 27px, 0); }
+            25% { clip: rect(34px, 9999px, 55px, 0); }
+            30% { clip: rect(86px, 9999px, 73px, 0); }
+            35% { clip: rect(20px, 9999px, 20px, 0); }
+            40% { clip: rect(26px, 9999px, 60px, 0); }
+            45% { clip: rect(25px, 9999px, 66px, 0); }
+            50% { clip: rect(57px, 9999px, 98px, 0); }
+            55% { clip: rect(5px, 9999px, 46px, 0); }
+            60% { clip: rect(82px, 9999px, 31px, 0); }
+            65% { clip: rect(54px, 9999px, 27px, 0); }
+            70% { clip: rect(28px, 9999px, 99px, 0); }
+            75% { clip: rect(45px, 9999px, 69px, 0); }
+            80% { clip: rect(23px, 9999px, 85px, 0); }
+            85% { clip: rect(54px, 9999px, 84px, 0); }
+            90% { clip: rect(45px, 9999px, 47px, 0); }
+            95% { clip: rect(37px, 9999px, 20px, 0); }
+            100% { clip: rect(4px, 9999px, 91px, 0); }
+        }
+        
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            5% { clip: rect(52px, 9999px, 74px, 0); }
+            10% { clip: rect(79px, 9999px, 85px, 0); }
+            15% { clip: rect(75px, 9999px, 5px, 0); }
+            20% { clip: rect(67px, 9999px, 61px, 0); }
+            25% { clip: rect(14px, 9999px, 79px, 0); }
+            30% { clip: rect(1px, 9999px, 66px, 0); }
+            35% { clip: rect(86px, 9999px, 30px, 0); }
+            40% { clip: rect(23px, 9999px, 98px, 0); }
+            45% { clip: rect(85px, 9999px, 72px, 0); }
+            50% { clip: rect(71px, 9999px, 75px, 0); }
+            55% { clip: rect(2px, 9999px, 48px, 0); }
+            60% { clip: rect(30px, 9999px, 16px, 0); }
+            65% { clip: rect(59px, 9999px, 50px, 0); }
+            70% { clip: rect(41px, 9999px, 62px, 0); }
+            75% { clip: rect(2px, 9999px, 82px, 0); }
+            80% { clip: rect(47px, 9999px, 73px, 0); }
+            85% { clip: rect(3px, 9999px, 27px, 0); }
+            90% { clip: rect(26px, 9999px, 55px, 0); }
+            95% { clip: rect(42px, 9999px, 97px, 0); }
+            100% { clip: rect(38px, 9999px, 49px, 0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Фоновое фото -->
+    <div class="background-photo"></div>
+    
+    <!-- Shape Shifting Text Effect -->
+    <div id="container">
+        <span id="text1"></span>
+        <span id="text2"></span>
+    </div>
+
+    <svg id="filters">
+        <defs>
+            <filter id="threshold">
+                <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0
+                                    0 1 0 0 0
+                                    0 0 1 0 0
+                                    0 0 0 255 -140" />
+            </filter>
+        </defs>
+    </svg>
+    
+    <!-- Контейнер для частиц -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- СТЕКЛЯННЫЙ КАЛЬКУЛЯТОР -->
+    <div class="calculator">
+        <div class="title glitch" data-text="@KOMIKSIN0">@KOMIKSIN0</div>
+        <div class="display-container">
+            <div class="display" id="display">0</div>
+        </div>
+
+        <!-- Научные кнопки (скрыты по умолчанию) -->
+        <div class="scientific-buttons" id="scientificButtons">
+            <button class="scientific-btn" onclick="squareRoot()">√</button>
+            <button class="scientific-btn" onclick="powerTwo()">x²</button>
+            <button class="scientific-btn" onclick="powerY()">x^y</button>
+            <button class="scientific-btn" onclick="sinFunction()">sin</button>
+            <button class="scientific-btn" onclick="cosFunction()">cos</button>
+            
+            <button class="scientific-btn" onclick="tanFunction()">tan</button>
+            <button class="scientific-btn" onclick="logFunction()">log</button>
+            <button class="scientific-btn" onclick="lnFunction()">ln</button>
+            <button class="scientific-btn" onclick="factorial()">x!</button>
+            <button class="scientific-btn" onclick="piFunction()">π</button>
+            
+            <button class="scientific-btn" onclick="eFunction()">e</button>
+            <button class="scientific-btn" onclick="percent()">%</button>
+            <button class="memory" onclick="memoryClear()">MC</button>
+            <button class="memory" onclick="memoryRecall()">MR</button>
+            <button class="memory" onclick="memoryAdd()">M+</button>
+        </div>
+
+        <!-- Основные кнопки -->
+        <div class="buttons">
+            <button class="scientific-btn" onclick="toggleScientific()" id="sciBtn">SCI</button>
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendToDisplay('/')">/</button>
+            <button class="operator" onclick="appendToDisplay('*')">×</button>
+            
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button class="operator" onclick="appendToDisplay('-')">-</button>
+            
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button class="operator" onclick="appendToDisplay('+')">+</button>
+            
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button class="equals" onclick="calculate()">=</button>
+            
+            <button onclick="appendToDisplay('0')" style="grid-column: span 2;">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+            <button class="memory" onclick="memorySubtract()">M-</button>
+        </div>
+    </div>
+
+    <script>
+        // Shape Shifting Text Animation
+        const elts = {
+            text1: document.getElementById("text1"),
+            text2: document.getElementById("text2")
+        };
+
+        const texts = [
+            "KOMIKSIN",
+            "MAKE", 
+            "THIS",
+            "SHIT"
+        ];
+
+        const morphTime = 1.5;
+        const cooldownTime = 0.5;
+
+        let textIndex = texts.length - 1;
+        let time = new Date();
+        let morph = 0;
+        let cooldown = cooldownTime;
+
+        elts.text1.textContent = texts[textIndex % texts.length];
+        elts.text2.textContent = texts[(textIndex + 1) % texts.length];
+
+        function doMorph() {
+            morph -= cooldown;
+            cooldown = 0;
+
+            let fraction = morph / morphTime;
+
+            if (fraction > 1) {
+                cooldown = cooldownTime;
+                fraction = 1;
+            }
+
+            setMorph(fraction);
+        }
+
+        function setMorph(fraction) {
+            elts.text2.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
+            elts.text2.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+
+            fraction = 1 - fraction;
+            elts.text1.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
+            elts.text1.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+
+            elts.text1.textContent = texts[textIndex % texts.length];
+            elts.text2.textContent = texts[(textIndex + 1) % texts.length];
+        }
+
+        function doCooldown() {
+            morph = 0;
+
+            elts.text2.style.filter = "";
+            elts.text2.style.opacity = "100%";
+
+            elts.text1.style.filter = "";
+            elts.text1.style.opacity = "0%";
+        }
+
+        function animateText() {
+            requestAnimationFrame(animateText);
+
+            let newTime = new Date();
+            let shouldIncrementIndex = cooldown > 0;
+            let dt = (newTime - time) / 1000;
+            time = newTime;
+
+            cooldown -= dt;
+
+            if (cooldown <= 0) {
+                if (shouldIncrementIndex) {
+                    textIndex++;
+                }
+
+                doMorph();
+            } else {
+                doCooldown();
+            }
+        }
+
+        animateText();
+
+        // Calculator Logic
+        let display = document.getElementById('display');
+        let calculator = document.querySelector('.calculator');
+        let currentInput = '0';
+        let shouldResetDisplay = false;
+        let scientificMode = false;
+        
+        function updateDisplay() {
+            display.textContent = currentInput;
+            
+            const length = currentInput.length;
+            if (length > 12) {
+                display.style.fontSize = Math.max(20, 28 - (length - 12) * 1.2) + 'px';
+            } else {
+                display.style.fontSize = '28px';
+            }
+            
+            if (length > 15) {
+                const additionalHeight = Math.min(200, Math.floor((length - 15) / 3) * 15);
+                calculator.style.minHeight = (500 + additionalHeight) + 'px';
+                display.style.maxHeight = (200 + additionalHeight) + 'px';
+            } else {
+                calculator.style.minHeight = '500px';
+                display.style.maxHeight = '200px';
+            }
+        }
+        
+        function appendToDisplay(value) {
+            if (currentInput === '0' || shouldResetDisplay) {
+                currentInput = value;
+                shouldResetDisplay = false;
+            } else {
+                currentInput += value;
+            }
+            updateDisplay();
+        }
+        
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function toggleScientific() {
+    scientificMode = !scientificMode;
+    const sciButtons = document.getElementById('scientificButtons');
+    const sciBtn = document.getElementById('sciBtn');
+    const container = document.getElementById('container');
+    
+    if (scientificMode) {
+        sciButtons.classList.add('active');
+        sciBtn.classList.add('active');
+        calculator.style.width = '500px';
+        // Сдвигаем текст вверх при открытии научного режима
+        container.style.top = '15%';
+    } else {
+        sciButtons.classList.remove('active');
+        sciBtn.classList.remove('active');
+        calculator.style.width = '400px';
+        // Возвращаем текст на место при закрытии научного режима
+        container.style.top = '20%';
+    }
+}
+        
+        // Память калькулятора
+        let memory = 0;
+
+        function memoryClear() {
+            memory = 0;
+        }
+
+        function memoryRecall() {
+            currentInput = memory.toString();
+            updateDisplay();
+        }
+
+        function memoryAdd() {
+            try {
+                memory += parseFloat(currentInput);
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function memorySubtract() {
+            try {
+                memory -= parseFloat(currentInput);
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        // Научные функции
+        function squareRoot() {
+            try {
+                currentInput = Math.sqrt(parseFloat(currentInput)).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function powerTwo() {
+            try {
+                currentInput = Math.pow(parseFloat(currentInput), 2).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function powerY() {
+            currentInput += '^';
+            updateDisplay();
+        }
+
+        function sinFunction() {
+            try {
+                currentInput = Math.sin(parseFloat(currentInput) * Math.PI / 180).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function cosFunction() {
+            try {
+                currentInput = Math.cos(parseFloat(currentInput) * Math.PI / 180).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function tanFunction() {
+            try {
+                currentInput = Math.tan(parseFloat(currentInput) * Math.PI / 180).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function logFunction() {
+            try {
+                currentInput = Math.log10(parseFloat(currentInput)).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function lnFunction() {
+            try {
+                currentInput = Math.log(parseFloat(currentInput)).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function factorial() {
+            try {
+                let num = parseInt(currentInput);
+                if (num < 0) {
+                    currentInput = 'Error';
+                } else {
+                    let result = 1;
+                    for (let i = 2; i <= num; i++) {
+                        result *= i;
+                    }
+                    currentInput = result.toString();
+                }
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function piFunction() {
+            currentInput = Math.PI.toString();
+            updateDisplay();
+        }
+
+        function eFunction() {
+            currentInput = Math.E.toString();
+            updateDisplay();
+        }
+
+        function percent() {
+            try {
+                currentInput = (parseFloat(currentInput) / 100).toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+            }
+        }
+
+        function calculate() {
+            try {
+                let expression = currentInput.replace(/×/g, '*').replace(/\^/g, '**');
+                currentInput = eval(expression).toString();
+            } catch (error) {
+                currentInput = 'Error';
+            }
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+        
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (/[0-9]/.test(key)) {
+                appendToDisplay(key);
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                appendToDisplay(key);
+            } else if (key === '.') {
+                appendToDisplay('.');
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                currentInput = currentInput.slice(0, -1) || '0';
+                updateDisplay();
+            } else if (key === 'p' || key === 'P') {
+                piFunction();
+            } else if (key === 's' || key === 'S') {
+                squareRoot();
+            } else if (key === 'm' || key === 'M') {
+                toggleScientific();
+            }
+        });
+
+        // Particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 40;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 20}s`;
+                particle.style.animationDuration = `${15 + Math.random() * 10}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+    </script>
+</body>
+</html>
